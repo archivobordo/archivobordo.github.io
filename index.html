@@ -134,7 +134,7 @@ dialog::backdrop{background:rgba(21,19,19,.6)}
 <li>Videollamada: estilo, siluetas y colores orientativos</li>
 <li>Guía digital con tu paleta, claves de estilo y looks de referencia</li>
 </ul>
-<a class="btn" href="https://ig.me/m/archivobordo">Consultar</a>
+<a class="btn" data-chat="Servicio: Sesión de estilo" href="https://ig.me/m/archivobordo">Consultar</a>
 </div>
 <div class="serv" style="color:var(--choco)">
 <p class="caps" style="margin:0;color:var(--gris)">Presencial · 3 h</p>
@@ -146,7 +146,7 @@ dialog::backdrop{background:rgba(21,19,19,.6)}
 <li>Estilo personal según tu vida y tus objetivos</li>
 <li>Guía digital y 15 días de consultas por WhatsApp</li>
 </ul>
-<a class="btn" href="https://ig.me/m/archivobordo">Consultar</a>
+<a class="btn" data-chat="Servicio: Asesoría de imagen" href="https://ig.me/m/archivobordo">Consultar</a>
 </div>
 <div class="serv" style="color:var(--choco)">
 <p class="caps" style="margin:0;color:var(--gris)">A domicilio · 4 h</p>
@@ -158,7 +158,7 @@ dialog::backdrop{background:rgba(21,19,19,.6)}
 <li>12 a 15 looks fotografiados en un álbum para repetir</li>
 <li>Lista de compras inteligente</li>
 </ul>
-<a class="btn" href="https://ig.me/m/archivobordo">Consultar</a>
+<a class="btn" data-chat="Servicio: Placard en orden" href="https://ig.me/m/archivobordo">Consultar</a>
 </div>
 </div>
 <div class="servicios" style="margin-top:24px">
@@ -175,7 +175,7 @@ dialog::backdrop{background:rgba(21,19,19,.6)}
 <p style="margin:0">Personal shopper con foco en segunda mano y vintage, looks extra online y gift cards para regalar.</p>
 </div>
 </div>
-<p style="margin:32px 0 0">Valores y fechas disponibles: escribinos por <a href="https://ig.me/m/archivobordo">mensaje directo</a>. Se reserva con seña por Mercado Pago.</p>
+<p style="margin:32px 0 0">Valores y fechas disponibles: escribinos por el <a href="#" data-chat="Servicios: valores y fechas">chat</a> o por <a href="https://ig.me/m/archivobordo">Instagram</a>. Se reserva con seña por Mercado Pago.</p>
 </div>
 </section>
 
@@ -184,7 +184,7 @@ dialog::backdrop{background:rgba(21,19,19,.6)}
 <h2 class="sec-tit">Cómo comprar</h2>
 <div class="pasos">
 <div><h3>1. Elegí</h3><p>Cada prenda es única: cuando se vende, desaparece del catálogo.</p></div>
-<div><h3>2. Escribinos</h3><p>Mandanos un mensaje directo por <a href="https://ig.me/m/archivobordo">Instagram</a> o por Marketplace con el nombre de la prenda.</p></div>
+<div><h3>2. Escribinos</h3><p>Tocá "Consultar" en la prenda y escribinos por el chat de la web, o por <a href="https://ig.me/m/archivobordo">Instagram</a>.</p></div>
 <div><h3>3. Recibila</h3><p>Retiro en Palermo o envío. Aceptamos Mercado Pago.</p></div>
 </div>
 </div>
@@ -208,8 +208,8 @@ dialog::backdrop{background:rgba(21,19,19,.6)}
 <p class="caps" id="f-det" style="margin:0"></p>
 <p class="precio" id="f-precio" style="margin:0"></p>
 <p id="f-extra" class="nota" style="margin:0"></p>
-<a class="btn" id="f-consultar" href="https://ig.me/m/archivobordo">Consultar por Instagram</a>
-<p class="nota" style="margin:0">Decinos el número de prenda <strong id="f-num"></strong> en el mensaje. Retiro en Palermo o envío · Mercado Pago.</p>
+<a class="btn" id="f-consultar" href="https://ig.me/m/archivobordo">Consultar</a>
+<p class="nota" style="margin:0">Se abre el chat con la prenda <strong id="f-num"></strong>. También podés escribirnos por <a href="https://ig.me/m/archivobordo">Instagram</a>. Retiro en Palermo o envío · Mercado Pago.</p>
 </div>
 </div>
 </dialog>
@@ -240,7 +240,9 @@ function render(){
   $('#vacio').hidden = xs.length > 0;
   $('#contador').textContent = xs.length + (xs.length === 1 ? ' prenda disponible' : ' prendas disponibles');
 }
+let actual = null;
 function abrir(it){
+  actual = it;
   $('#f-cat').textContent = it.cat; $('#f-nombre').textContent = it.nombre; $('#f-det').textContent = detalle(it);
   $('#f-precio').textContent = CON_PRECIO ? fmt(it.precio) : 'Precio por mensaje directo'; $('#f-num').textContent = 'N.º ' + it.id;
   $('#f-extra').textContent = [it.caja ? 'Con caja' : '', it.etiqueta ? 'Con etiqueta' : ''].filter(Boolean).join(' · ');
@@ -263,7 +265,32 @@ document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () =
 }));
 $('#buscar').addEventListener('input', e => { q = e.target.value; render(); });
 $('#orden')?.addEventListener('change', e => { orden = e.target.value; render(); });
+// Chat de la web (Tawk.to). Si no cargó, los botones siguen llevando a Instagram.
+function chatear(asunto){
+  if (!(window.Tawk_API && typeof Tawk_API.maximize === 'function')) return false;
+  try { Tawk_API.addEvent('consulta', {asunto: asunto.slice(0, 250)}); } catch (e) {}
+  try { Tawk_API.setAttributes({consulta: asunto.slice(0, 250)}); } catch (e) {}
+  if ($('#ficha').open) $('#ficha').close();
+  Tawk_API.maximize();
+  return true;
+}
+$('#f-consultar').addEventListener('click', e => {
+  if (actual && chatear('Prenda N.º ' + actual.id + ' · ' + actual.nombre)) e.preventDefault();
+});
+document.querySelectorAll('[data-chat]').forEach(a => a.addEventListener('click', e => {
+  if (chatear(a.dataset.chat)) e.preventDefault();
+  else if (a.getAttribute('href') === '#') { e.preventDefault(); location.href = 'https://ig.me/m/archivobordo'; }
+}));
 render();
+</script>
+<script>
+var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+(function(){
+  var s1 = document.createElement('script'), s0 = document.getElementsByTagName('script')[0];
+  s1.async = true; s1.src = 'https://embed.tawk.to/6b20136ee4485743c11aba45/1k9qknqml';
+  s1.charset = 'UTF-8'; s1.setAttribute('crossorigin', '*');
+  s0.parentNode.insertBefore(s1, s0);
+})();
 </script>
 </body>
 </html>
