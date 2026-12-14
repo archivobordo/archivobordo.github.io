@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tincocarla-stack.github.io/archivobordo/sitemap.xml
